@@ -317,8 +317,80 @@ FROM products AS p
 INNER JOIN order_items AS oi ON p.id = oi.product_id
 GROUP BY p.id, p.name;
 
-
 -- ============================================================
 -- INDEPENDENT TASK ANSWERS
 -- ============================================================
 
+-- Task 1: Display completed orders with the customer name.
+SELECT o.id AS order_id, 
+       CONCAT(c.first_name, ' ', c.last_name) AS customer_name, 
+       o.status, 
+       o.order_date
+FROM orders o
+INNER JOIN customers c ON o.customer_id = c.id
+WHERE o.status = 'Completed';
+
+-- Task 2: Display all Electronics products that have been ordered.
+SELECT DISTINCT p.id, p.name, p.category, p.price
+FROM products p
+INNER JOIN order_items oi ON p.id = oi.product_id
+WHERE p.category = 'Electronics';
+
+-- Task 3: Display customers who have spent more than PHP 5,000.
+SELECT c.id AS customer_id,
+       CONCAT(c.first_name, ' ', c.last_name) AS customer_name,
+       SUM(oi.quantity * oi.unit_price) AS total_spent
+FROM customers c
+INNER JOIN orders o ON c.id = o.customer_id
+INNER JOIN order_items oi ON o.id = oi.order_id
+GROUP BY c.id, c.first_name, c.last_name
+HAVING total_spent > 5000;
+
+-- Task 4: Display orders with a total value greater than PHP 10,000.
+SELECT o.id AS order_id,
+       SUM(oi.quantity * oi.unit_price) AS order_total
+FROM orders o
+INNER JOIN order_items oi ON o.id = oi.order_id
+GROUP BY o.id
+HAVING order_total > 10000;
+
+-- Task 5: Display the three most expensive products.
+SELECT id, name, category, price
+FROM products
+ORDER BY price DESC
+LIMIT 3;
+
+-- Task 6: Display the product with the highest total quantity sold.
+SELECT p.id, p.name, SUM(oi.quantity) AS total_quantity_sold
+FROM products p
+INNER JOIN order_items oi ON p.id = oi.product_id
+GROUP BY p.id, p.name
+ORDER BY total_quantity_sold DESC
+LIMIT 1;
+
+-- Task 7: Display customers who have never made an order.
+SELECT c.id, CONCAT(c.first_name, ' ', c.last_name) AS customer_name
+FROM customers c
+LEFT JOIN orders o ON c.id = o.customer_id
+WHERE o.id IS NULL;
+
+-- Task 8: Display products that have never been ordered.
+SELECT p.id, p.name, p.category
+FROM products p
+LEFT JOIN order_items oi ON p.id = oi.product_id
+WHERE oi.id IS NULL;
+
+-- Task 9: Display the total sales for completed orders only.
+SELECT SUM(oi.quantity * oi.unit_price) AS total_sales_completed
+FROM orders o
+INNER JOIN order_items oi ON o.id = oi.order_id
+WHERE o.status = 'Completed';
+
+-- Task 10: Display the number of distinct products included in each order.
+SELECT order_id, COUNT(DISTINCT product_id) AS distinct_product_count
+FROM order_items
+GROUP BY order_id;
+
+-- ============================================================
+-- END OF FILE
+-- ============================================================
